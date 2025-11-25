@@ -1,5 +1,8 @@
 package com.zk.urlshortener.util;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class CodeGenerator {
 
     // Charsets
@@ -11,10 +14,20 @@ public class CodeGenerator {
 
     private final char[] charset;
     private final int base;
+    private final Map<Character, Integer> decodeMap;
+    
+    public CodeGenerator(char[] charset) throws IllegalArgumentException {
+        if (charset == null || charset.length == 0) {
+            throw new IllegalArgumentException("Charset cannot be empty");
+        }
 
-    public CodeGenerator(char[] charset) {
         this.charset = charset;
         this.base = charset.length;
+        this.decodeMap = new HashMap<>();
+
+        for (int i = 0; i < charset.length; i++) {
+            this.decodeMap.put(charset[i], i);
+        }
     }
 
     public String encode(long number) {
@@ -24,5 +37,13 @@ public class CodeGenerator {
             number /= base; // primitives are passed by value so won't change outer variable
         } while (number > 0);
         return sb.toString();
+    }
+
+    public long decode(String str) {
+        long number = 0;
+        for (int i = str.length() - 1; i >= 0; i--) {
+            number += this.decodeMap.get(str.charAt(i)) * Math.pow(this.base, str.length() - i - 1);
+        }
+        return number;
     }
 }
