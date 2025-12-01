@@ -5,8 +5,15 @@
 guava = "33.4.6-jre"
 junit-jupiter = "5.12.1"
 sparkjava = "2.9.4"
+jooq = "3.19.28"         # Type-safe SQL builder and code generator
+postgres = "42.7.3"      # PostgreSQL JDBC driver for database connectivity
+
+[plugins]
+jooq-codegen = { id = "org.jooq.jooq-codegen-gradle", version = "3.19.28" } # Gradle plugin for jOOQ code generation
 
 [libraries]
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit-jupiter" }
 sparkjava = { module = "com.sparkjava:spark-core", version.ref = "sparkjava" }
+jooq = { module = "org.jooq:jooq", version.ref = "jooq" }
+postgres = { module = "org.postgresql:postgresql", version.ref = "postgres" }

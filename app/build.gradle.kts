@@ -8,6 +8,7 @@
 plugins {
     // Apply the application plugin to add support for building a CLI application in Java.
     application
+    alias(libs.plugins.jooq.codegen) // jOOQ code generation from database schema
 }
 
 repositories {
@@ -24,12 +25,20 @@ dependencies {
     // This dependency is used by the application.
     implementation(libs.guava)
     implementation(libs.sparkjava)
+
+    // Runtime
+    implementation(libs.postgres) // PostgreSQL JDBC driver for database connectivity
+    implementation(libs.jooq) // Type-safe SQL builder and query execution
+
+    // Codegen
+    jooqCodegen(libs.postgres) // PostgreSQL driver for code generation
+    jooqCodegen(libs.jooq) // jOOQ library for code generation
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(17)
     }
 }
 
@@ -41,4 +50,30 @@ application {
 tasks.named<Test>("test") {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
+}
+
+jooq {
+    configuration {
+        jdbc {
+            driver = "org.postgresql.Driver"
+            url = "jdbc:postgresql://localhost:5432/appdb"
+            user = "postgres"
+            password = "postgres"
+        }
+
+        generator {
+            database {
+                name = "org.jooq.meta.postgres.PostgresDatabase"
+                inputSchema = "public"
+                includes = ".*"
+                excludes = ""
+            }
+
+            generate {}
+            target {
+                packageName = "com.zk.urlshortener.jooq"
+                directory = "src/main/java"
+            }
+        }
+    }
 }

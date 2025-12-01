@@ -8,6 +8,10 @@ public class MockURLDatabase extends URLDatabase {
     private final Map<Long, String> store = new HashMap<>();
     private long nextId = 1;
 
+    public MockURLDatabase() {
+        super(null);
+    }
+    
     @Override
     public long insertOrFind(String url) {
         for (Map.Entry<Long, String> e : store.entrySet()) {
